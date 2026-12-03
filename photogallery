@@ -1,120 +1,45 @@
 #include <iostream>
 #include <string>
 using namespace std;
-struct Node
-{
+struct Node {
     string photo;
-    Node* prev;
-    Node* next;
+    Node *next, *prev;
 };
-Node* head = NULL;
-Node* tail = NULL;
-Node* current = NULL;
-void addPhoto(string name)
-{
-    Node* newNode = new Node;
-    newNode->photo = name;
-    if (head == NULL)
-    {
-        head = tail = newNode;
-        newNode->next = head;
-        newNode->prev = tail;
-        current = head;
-    }
-    else
-    {
-        newNode->prev = tail;
-        newNode->next = head;
-        tail->next = newNode;
-        head->prev = newNode;
-        tail = newNode;
-    }
-    cout << "Photo added successfully!" << endl;
-}
-void nextPhoto()
-{
-    if (current == NULL)
-    {
-        cout << "Gallery is empty!" << endl;
-        return;
-    }
-    current = current->next;
-    cout << "Current Photo: "
-         << current->photo << endl;
-}
-void previousPhoto()
-{
-    if (current == NULL)
-    {
-        cout << "Gallery is empty!" << endl;
-        return;
-    }
-    current = current->prev;
-    cout << "Current Photo: "
-         << current->photo << endl;
-}
-void displayPhotos()
-{
-    if (head == NULL)
-    {
-        cout << "Gallery is empty!" << endl;
-        return;
-    }
-    Node* temp = head;
-    cout << "\nAvailable Photos:" << endl;
-    do
-    {
-        cout << temp->photo << endl;
-        temp = temp->next;
-    } while (temp != head);
-}
-int main()
-{
-    int choice;
+int main() {
+    Node *head = nullptr, *cur = nullptr;
+    int ch;
     string name;
-    do
-    {
-        cout << "\n--- PHOTO GALLERY MENU ---" << endl;
-        cout << "1. Add Photo" << endl;
-        cout << "2. Next Photo" << endl;
-        cout << "3. Previous Photo" << endl;
-        cout << "4. Display All Photos" << endl;
-        cout << "5. Exit" << endl;
-        cout << "Enter your choice: ";
-        cin >> choice;
-        switch (choice)
-        {
-            case 1:
-                cout << "Enter photo name: ";
-                getline(cin >> ws, name);
-                addPhoto(name);
-                break;
-            case 2:
-                nextPhoto();
-                break;
-            case 3:
-                previousPhoto();
-                break;
-            case 4:
-                displayPhotos();
-                break;
-            case 5:
-                cout << "Exiting Photo Gallery..." << endl;
-                break;
-            default:
-                cout << "Invalid choice!" << endl;
+    do {
+        cout << "\n1.Add  2.Next  3.Previous  4.Display  5.Exit\nChoice: ";
+        cin >> ch;
+        if (ch == 1) {
+            cout << "Photo name: ";
+            cin >> name;
+            Node* p = new Node{name, nullptr, nullptr};
+            if (!head) {
+                head = cur = p->next = p->prev = p;
+            } else {
+                p->next = head;
+                p->prev = head->prev;
+                head->prev = head->prev->next = p;
+            }
+        } 
+        else if (ch == 2) {
+            if (cur) { cur = cur->next; cout << "Current: " << cur->photo << endl; }
+            else cout << "Gallery empty\n";
+        } 
+        else if (ch == 3) {
+            if (cur) { cur = cur->prev; cout << "Current: " << cur->photo << endl; }
+            else cout << "Gallery empty\n";
+        } 
+        else if (ch == 4) {
+            if (!head) cout << "Gallery empty\n";
+            else {
+                Node* p = head;
+                do { cout << p->photo << " "; p = p->next; } while (p != head);
+                cout << endl;
+            }
         }
-    } while (choice != 5);
-    if (head != NULL)
-    {
-        Node* temp = head->next;
-        while (temp != head)
-        {
-            Node* nextNode = temp->next;
-            delete temp;
-            temp = nextNode;
-        }
-        delete head;
-    }
+    } while (ch != 5);
     return 0;
 }
